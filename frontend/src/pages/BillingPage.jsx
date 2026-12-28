@@ -45,7 +45,8 @@ export default function BillingPage() {
       setDeleteTarget(null);
       loadBills();
     } catch (err) {
-      alert("Failed to delete bill.");
+      const detail = err.response?.data?.detail;
+      alert(typeof detail === "string" ? detail : "Failed to delete bill.");
     }
   };
 
@@ -126,7 +127,7 @@ export default function BillingPage() {
       <ConfirmDialog
         open={!!deleteTarget}
         title="Delete Bill"
-        message={`Are you sure you want to delete BILL-${String(deleteTarget?.id).padStart(4, "0")}? This cannot be undone.`}
+        message={`Delete BILL-${String(deleteTarget?.id).padStart(4, "0")}? Its items will be removed and stock restored. Bills with recorded payments cannot be deleted.`}
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
       />

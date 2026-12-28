@@ -7,25 +7,31 @@ import "./SuppliersPage.css"; // reusing the same styles
 
 const STATUSES = ["PENDING", "RECEIVED", "APPROVED", "REJECTED"];
 
+const EMPTY_FORM = {
+  supplier: "",
+  item_name: "",
+  brand: "",
+  quantity: "",
+  unit_price: "",
+  status: "PENDING",
+  notes: "",
+};
+
 export default function QuotationsPage() {
   const { accessToken, user } = useAuth();
   const canEdit = user?.role === "ADMIN" || user?.role === "PROCUREMENT_STAFF";
   const [quotations, setQuotations] = useState([]);
   const [suppliers, setSuppliers] = useState([]);
+  const [brands, setBrands] = useState([]);
+  const [brandOptions, setBrandOptions] = useState([]);
+  const [brandLoading, setBrandLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const [form, setForm] = useState({
-    supplier: "",
-    item_name: "",
-    quantity: "",
-    unit_price: "",
-    status: "PENDING",
-    notes: "",
-  });
+  const [form, setForm] = useState(EMPTY_FORM);
 
   const headers = { Authorization: `Bearer ${accessToken}` };
 
@@ -34,10 +40,12 @@ export default function QuotationsPage() {
     Promise.all([
       api.get("/quotations/", { headers }),
       api.get("/suppliers/", { headers }),
+      api.get("/brands/", { headers }),
     ])
-      .then(([qRes, sRes]) => {
+      .then(([qRes, sRes, bRes]) => {
         setQuotations(qRes.data.results ?? qRes.data);
         setSuppliers(sRes.data.results ?? sRes.data);
+        setBrands(bRes.data.results ?? bRes.data);
       })
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
@@ -46,6 +54,39 @@ export default function QuotationsPage() {
   useEffect(() => {
     loadData();
   }, []);
+
+  // Dependent Brand list: only brands that supply the item being quoted
+  useEffect(() => {
+    let active = true;
+    const itemName = form.item_name.trim();
+    if (!itemName) {
+      setBrandLoading(false);
+      setBrandOptions(brands);
+      return;
+    }
+    setBrandOptions([]);
+    setBrandLoading(true);
+    const timer = setTimeout(() => {
+      api.get("/brands/", { params: { item_name: itemName }, headers })
+        .then((res) => {
+          if (!active) return;
+          const opts = res.data.results ?? res.data;
+          setBrandOptions(opts);
+          setForm((prev) => (
+            prev.brand && !opts.some((b) => String(b.id) === String(prev.brand))
+              ? { ...prev, brand: "" }
+              : prev
+          ));
+        })
+        .catch(() => {
+          if (active) setBrandOptions([]);
+        })
+        .finally(() => {
+          if (active) setBrandLoading(false);
+        });
+    }, 200);
+    return () => { active = false; clearTimeout(timer); };
+  }, [form.item_name, brands]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -56,16 +97,13 @@ export default function QuotationsPage() {
     setError("");
     setSaving(true);
     try {
-      const payload = { ...form, unit_price: form.unit_price || null };
+      const payload = {
+        ...form,
+        unit_price: form.unit_price || null,
+        brand: form.brand || null,
+      };
       await api.post("/quotations/", payload, { headers });
-      setForm({
-        supplier: "",
-        item_name: "",
-        quantity: "",
-        unit_price: "",
-        status: "PENDING",
-        notes: "",
-      });
+      setForm(EMPTY_FORM);
       setShowForm(false);
       loadData();
     } catch (err) {
@@ -133,6 +171,22 @@ export default function QuotationsPage() {
                 onChange={handleChange}
                 required
               />
+            </div>
+            <div className="form-field">
+              <label>Brand</label>
+              <select name="brand" value={form.brand} onChange={handleChange}>
+                <option value="">No brand</option>
+                {brandOptions.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+              {!brandLoading && form.item_name.trim() && brandOptions.length === 0 && (
+                <small style={{ display: "block", marginTop: 5, color: "#B45309", fontSize: 12 }}>
+                  Brand not available
+                </small>
+              )}
             </div>
             <div className="form-field">
               <label>Quantity *</label>
@@ -206,7 +260,7 @@ export default function QuotationsPage() {
             )}
             {quotations.map((q) => (
               <tr key={q.id}>
-                <td className="cell-strong">{q.item_name}</td>
+                <td className="cell-strong">{q.display_name}</td>
                 <td>{q.supplier_name}</td>
                 <td>{q.quantity}</td>
                 <td>{q.unit_price ? `Rs. ${q.unit_price}` : "—"}</td>
@@ -242,7 +296,7 @@ export default function QuotationsPage() {
       <ConfirmDialog
         open={!!deleteTarget}
         title="Delete Quotation"
-        message={`Are you sure you want to delete this quotation for "${deleteTarget?.item_name}"? This cannot be undone.`}
+        message={`Are you sure you want to delete this quotation for "${deleteTarget?.display_name}"? This cannot be undone.`}
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
       />

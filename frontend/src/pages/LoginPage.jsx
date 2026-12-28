@@ -28,21 +28,20 @@ export default function LoginPage() {
 
   return (
     <div className="login-page">
-      <div className="login-center">
-        <div className="login-card">
-          <div className="login-form-wrap">
-            <div className="login-brand-mark">
-              <div className="login-brand-icon">
-                <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 3v18h18" />
-                  <path d="M7 14l4-4 3 3 5-6" />
-                </svg>
-              </div>
-              <span className="login-brand-name">ProcureIQ</span>
-            </div>
+      <div className="login-bg" aria-hidden="true" />
+      <div className="login-overlay" aria-hidden="true" />
 
+      <div className="login-center">
+        <div className="login-wrap">
+          <div className="login-brand">
+            <div className="login-brand-mark">P</div>
+            <p className="login-brand-name">ProcureIQ</p>
+            <p className="login-brand-tag">Restaurant Procurement Platform</p>
+          </div>
+
+          <div className="login-card">
             <h1>Welcome back</h1>
-            <p className="login-subtitle">Sign in to your ProcureIQ account</p>
+            <p className="login-subtitle">Sign in to your workspace</p>
 
             <form onSubmit={handleSubmit}>
               <div className="login-field">
@@ -51,6 +50,7 @@ export default function LoginPage() {
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Enter your username"
                   required
                   autoFocus
                 />
@@ -62,6 +62,7 @@ export default function LoginPage() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
                   required
                 />
               </div>
@@ -73,8 +74,10 @@ export default function LoginPage() {
               </button>
             </form>
 
-            <p className="login-footer">ProcureIQ — Procurement Intelligence Platform</p>
+            <div className="login-card-meta">Secure access for your procurement team</div>
           </div>
+
+          <p className="login-footer">© ProcureIQ</p>
         </div>
       </div>
     </div>

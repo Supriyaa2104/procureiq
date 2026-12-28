@@ -1,4 +1,4 @@
-.app-layout {
+﻿.app-layout {
   display: flex;
   min-height: 100vh;
   background: var(--paper);
@@ -6,7 +6,8 @@
 
 .app-main {
   flex: 1;
-  padding: 26px 34px 48px;
-  max-width: 1180px;
+  padding: 28px 32px 40px;
+  max-width: 1400px;
+  min-width: 0;
   overflow-y: auto;
 }

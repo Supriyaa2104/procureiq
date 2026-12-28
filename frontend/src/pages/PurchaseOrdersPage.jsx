@@ -1,11 +1,31 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import api from "../api/axios";
 import Layout from "../components/Layout";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { useAuth } from "../context/AuthContext";
 import "./SuppliersPage.css";
 
-const STATUSES = ["PENDING", "CONFIRMED", "DELIVERED", "CANCELLED", "DELAYED"];
+const EMPTY_FORM = {
+  supplier: "",
+  quotation: "",
+  item_name: "",
+  brand: "",
+  inventory_item: "",
+  quantity: "",
+  unit_price: "",
+  expected_delivery_date: "",
+};
+
+function apiMessage(err, fallback) {
+  const data = err?.response?.data;
+  if (!data) return fallback;
+  if (typeof data === "string") return data;
+  if (typeof data.detail === "string") return data.detail;
+  const first = Object.values(data)[0];
+  if (Array.isArray(first)) return first.join(" ");
+  if (typeof first === "string") return first;
+  return JSON.stringify(data);
+}
 
 export default function PurchaseOrdersPage() {
   const { user } = useAuth();
@@ -15,21 +35,27 @@ export default function PurchaseOrdersPage() {
   const [purchaseOrders, setPurchaseOrders] = useState([]);
   const [suppliers, setSuppliers] = useState([]);
   const [quotations, setQuotations] = useState([]);
+  const [inventoryItems, setInventoryItems] = useState([]);
+  const [brands, setBrands] = useState([]);
+  const [brandOptions, setBrandOptions] = useState([]);
+  const [brandLoading, setBrandLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [form, setForm] = useState(EMPTY_FORM);
 
-  const [form, setForm] = useState({
-    supplier: "",
-    quotation: "",
-    item_name: "",
-    quantity: "",
-    unit_price: "",
-    status: "PENDING",
-    expected_delivery_date: "",
-  });
+  const itemNames = [...new Set(inventoryItems.map((i) => i.name))].sort((a, b) =>
+    a.localeCompare(b),
+  );
+
+  const findInventoryItem = (name, brandId) =>
+    inventoryItems.find(
+      (i) =>
+        i.name.toLowerCase() === (name || "").trim().toLowerCase() &&
+        (brandId ? String(i.brand) === String(brandId) : true),
+    );
 
   const loadData = () => {
     setLoading(true);
@@ -37,11 +63,15 @@ export default function PurchaseOrdersPage() {
       api.get("/purchase-orders/"),
       api.get("/suppliers/"),
       api.get("/quotations/"),
+      api.get("/inventory-items/"),
+      api.get("/brands/"),
     ])
-      .then(([poRes, sRes, qRes]) => {
+      .then(([poRes, sRes, qRes, iRes, bRes]) => {
         setPurchaseOrders(poRes.data.results ?? poRes.data);
         setSuppliers(sRes.data.results ?? sRes.data);
         setQuotations(qRes.data.results ?? qRes.data);
+        setInventoryItems(iRes.data.results ?? iRes.data);
+        setBrands(bRes.data.results ?? bRes.data);
       })
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
@@ -51,8 +81,101 @@ export default function PurchaseOrdersPage() {
     loadData();
   }, []);
 
+  // Dependent Brand list: only brands that supply the selected item
+  useEffect(() => {
+    let active = true;
+    const itemName = form.item_name.trim();
+    if (!itemName) {
+      setBrandLoading(false);
+      setBrandOptions(brands);
+      return;
+    }
+    setBrandOptions([]);
+    setBrandLoading(true);
+    const timer = setTimeout(() => {
+      api
+        .get("/brands/", { params: { item_name: itemName } })
+        .then((res) => {
+          if (!active) return;
+          const opts = res.data.results ?? res.data;
+          setBrandOptions(opts);
+          setForm((prev) => {
+            if (
+              prev.brand &&
+              !opts.some((b) => String(b.id) === String(prev.brand))
+            ) {
+              return { ...prev, brand: "", inventory_item: "", unit_price: "" };
+            }
+            // Auto-select the single brand when the item has only one
+            if (!prev.brand && opts.length === 1) {
+              const inv = findInventoryItem(prev.item_name, opts[0].id);
+              return {
+                ...prev,
+                brand: String(opts[0].id),
+                inventory_item: inv ? String(inv.id) : "",
+                unit_price: inv ? String(inv.selling_price ?? "") : prev.unit_price,
+              };
+            }
+            return prev;
+          });
+        })
+        .catch(() => {
+          if (active) setBrandOptions([]);
+        })
+        .finally(() => {
+          if (active) setBrandLoading(false);
+        });
+    }, 200);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [form.item_name, brands, inventoryItems]);
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleItemChange = (e) => {
+    setForm((prev) => ({
+      ...prev,
+      item_name: e.target.value,
+      brand: "",
+      inventory_item: "",
+      unit_price: "",
+    }));
+  };
+
+  const handleBrandChange = (e) => {
+    const brandId = e.target.value;
+    const inv = findInventoryItem(form.item_name, brandId);
+    setForm((prev) => ({
+      ...prev,
+      brand: brandId,
+      inventory_item: inv ? String(inv.id) : "",
+      unit_price: inv ? String(inv.selling_price ?? "") : prev.unit_price,
+    }));
+  };
+
+  const handleQuotationChange = (e) => {
+    const qId = e.target.value;
+    const q = quotations.find((x) => String(x.id) === String(qId));
+    if (!q) {
+      setForm((prev) => ({ ...prev, quotation: "" }));
+      return;
+    }
+    const qBrand =
+      typeof q.brand === "object" ? q.brand?.id : q.brand;
+    const inv = findInventoryItem(q.item_name, qBrand);
+    setForm((prev) => ({
+      ...prev,
+      quotation: String(q.id),
+      supplier: String(q.supplier),
+      item_name: q.item_name,
+      brand: qBrand ? String(qBrand) : "",
+      inventory_item: inv ? String(inv.id) : "",
+      unit_price: q.unit_price ? String(q.unit_price) : prev.unit_price,
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -61,68 +184,84 @@ export default function PurchaseOrdersPage() {
     setSaving(true);
     try {
       const payload = {
-        ...form,
+        supplier: form.supplier,
         quotation: form.quotation || null,
+        inventory_item: form.inventory_item || null,
+        item_name: form.item_name,
+        quantity: form.quantity,
+        unit_price: form.unit_price,
         expected_delivery_date: form.expected_delivery_date || null,
       };
       await api.post("/purchase-orders/", payload);
-      setForm({
-        supplier: "",
-        quotation: "",
-        item_name: "",
-        quantity: "",
-        unit_price: "",
-        status: "PENDING",
-        expected_delivery_date: "",
-      });
+      setForm(EMPTY_FORM);
       setShowForm(false);
       loadData();
     } catch (err) {
-      setError(
-        err.response?.data
-          ? JSON.stringify(err.response.data)
-          : "Failed to create purchase order.",
-      );
+      setError(apiMessage(err, "Failed to create purchase order."));
     } finally {
       setSaving(false);
     }
   };
 
-  const confirmDelete = (po) => {
-    setDeleteTarget(po);
-  };
-
   const handleDelete = async () => {
+    setError("");
     try {
       await api.delete(`/purchase-orders/${deleteTarget.id}/`);
       setDeleteTarget(null);
       loadData();
     } catch (err) {
-      alert("Failed to delete purchase order.");
+      setError(apiMessage(err, "Failed to delete purchase order."));
+      setDeleteTarget(null);
     }
   };
 
-  const handleApprove = async (poId) => {
+  const handleApprove = async (po) => {
+    setError("");
     try {
-      await api.post(`/purchase-orders/${poId}/approve/`);
+      await api.post(`/purchase-orders/${po.id}/approve/`);
       loadData();
     } catch (err) {
-      alert("Failed to approve purchase order.");
+      setError(apiMessage(err, "Failed to approve purchase order."));
     }
   };
+
+  const handleStatusChange = async (po, status) => {
+    setError("");
+    setSaving(true);
+    try {
+      await api.patch(`/purchase-orders/${po.id}/`, { status });
+      loadData();
+    } catch (err) {
+      setError(apiMessage(err, "Failed to update purchase order status."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const linkedItem = inventoryItems.find(
+    (i) => String(i.id) === String(form.inventory_item),
+  );
 
   return (
     <Layout
       title="Purchase Orders"
-      subtitle="Create and track purchase orders sent to suppliers."
+      subtitle="Create, approve, and receive purchase orders sent to suppliers."
     >
       <div className="page-header" style={{ justifyContent: "flex-end" }}>
         {canEdit && (
-          <button className="primary-btn" onClick={() => setShowForm(!showForm)}>
+          <button
+            className="primary-btn"
+            onClick={() => {
+              setShowForm(!showForm);
+              setError("");
+            }}
+          >
             {showForm ? "Cancel" : "+ Create Purchase Order"}
           </button>
         )}
       </div>
+
+      {error && <div className="form-error" style={{ marginBottom: 14 }}>{error}</div>}
 
       {showForm && canEdit && (
         <form className="supplier-form" onSubmit={handleSubmit}>
@@ -148,24 +287,52 @@ export default function PurchaseOrdersPage() {
               <select
                 name="quotation"
                 value={form.quotation}
-                onChange={handleChange}
+                onChange={handleQuotationChange}
               >
                 <option value="">None</option>
                 {quotations.map((q) => (
                   <option key={q.id} value={q.id}>
-                    QTN-{String(q.id).padStart(4, "0")} — {q.item_name}
+                    QTN-{String(q.id).padStart(4, "0")} — {q.display_name || q.item_name}
                   </option>
                 ))}
               </select>
             </div>
             <div className="form-field">
-              <label>Item Name *</label>
-              <input
+              <label>Item *</label>
+              <select
                 name="item_name"
                 value={form.item_name}
-                onChange={handleChange}
+                onChange={handleItemChange}
                 required
-              />
+              >
+                <option value="">Select item</option>
+                {itemNames.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label>Brand</label>
+              <select
+                name="brand"
+                value={form.brand}
+                onChange={handleBrandChange}
+                disabled={!form.item_name || brandLoading}
+              >
+                <option value="">Select brand</option>
+                {brandOptions.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+              {!brandLoading && form.item_name && brandOptions.length === 0 && (
+                <small style={{ display: "block", marginTop: 5, color: "#B45309", fontSize: 12 }}>
+                  Brand not available
+                </small>
+              )}
             </div>
             <div className="form-field">
               <label>Quantity *</label>
@@ -179,7 +346,7 @@ export default function PurchaseOrdersPage() {
               />
             </div>
             <div className="form-field">
-              <label>Unit Price *</label>
+              <label>Unit Price (Rs.) *</label>
               <input
                 type="number"
                 step="0.01"
@@ -188,16 +355,11 @@ export default function PurchaseOrdersPage() {
                 onChange={handleChange}
                 required
               />
-            </div>
-            <div className="form-field">
-              <label>Status</label>
-              <select name="status" value={form.status} onChange={handleChange}>
-                {STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
+              <small style={{ color: "var(--ink-soft)", fontSize: 11 }}>
+                {linkedItem
+                  ? `Auto-filled from ${linkedItem.display_name}. You can override it.`
+                  : "Auto-filled from the selected item or quotation."}
+              </small>
             </div>
             <div className="form-field">
               <label>Expected Delivery Date</label>
@@ -208,8 +370,14 @@ export default function PurchaseOrdersPage() {
                 onChange={handleChange}
               />
             </div>
+            <div className="form-field" style={{ alignSelf: "end" }}>
+              <small style={{ color: linkedItem ? "#2F8F5B" : "#B45309", fontSize: 12 }}>
+                {linkedItem
+                  ? `Linked to Inventory: ${linkedItem.display_name} — stock will update on delivery.`
+                  : "Not linked to an inventory item — delivery will not update stock."}
+              </small>
+            </div>
           </div>
-          {error && <div className="form-error">{error}</div>}
           <button type="submit" className="primary-btn" disabled={saving}>
             {saving ? "Saving..." : "Save Purchase Order"}
           </button>
@@ -244,49 +412,113 @@ export default function PurchaseOrdersPage() {
                 </td>
               </tr>
             )}
-            {purchaseOrders.map((po) => (
-              <tr key={po.id}>
-                <td className="cell-strong">
-                  PO-{String(po.id).padStart(4, "0")}
-                </td>
-                <td>{po.supplier_name}</td>
-                <td>{po.item_name}</td>
-                <td>{po.quantity}</td>
-                <td>Rs. {parseFloat(po.total_amount).toLocaleString()}</td>
-                <td>
-                  <span className={`status-pill ${po.status.toLowerCase()}`}>
-                    {po.status}
-                  </span>
-                  {po.requires_approval && !po.is_approved && (
-                    <span className="status-pill pending" style={{ marginLeft: 6 }}>
-                      Needs Approval
+            {purchaseOrders.map((po) => {
+              const needsApproval = po.requires_approval && !po.is_approved;
+              return (
+                <tr key={po.id}>
+                  <td className="cell-strong">
+                    PO-{String(po.id).padStart(4, "0")}
+                  </td>
+                  <td>{po.supplier_name}</td>
+                  <td>
+                    {po.inventory_item_name || po.item_name}
+                    {po.stock_recorded && (
+                      <span
+                        className="status-pill confirmed"
+                        style={{ marginLeft: 6, fontSize: 10 }}
+                        title="Stock-in recorded on delivery"
+                      >
+                        Stock Updated
+                      </span>
+                    )}
+                  </td>
+                  <td>{po.quantity}</td>
+                  <td>Rs. {parseFloat(po.total_amount).toLocaleString()}</td>
+                  <td>
+                    <span className={`status-pill ${po.status.toLowerCase()}`}>
+                      {po.status}
                     </span>
-                  )}
-                </td>
-                <td>
-                  {po.requires_approval && !po.is_approved && canApprove && (
-                    <button
-                      className="link-btn"
-                      onClick={() => handleApprove(po.id)}
-                      style={{ marginRight: 10 }}
-                    >
-                      Approve
-                    </button>
-                  )}
-                  {canEdit && (
-                    <button
-                      className="link-btn danger"
-                      onClick={() => confirmDelete(po)}
-                    >
-                      Delete
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
+                    {needsApproval && (
+                      <span className="status-pill pending" style={{ marginLeft: 6 }}>
+                        Needs Approval
+                      </span>
+                    )}
+                  </td>
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    {needsApproval && canApprove && (
+                      <button
+                        className="link-btn"
+                        style={{ marginRight: 8 }}
+                        disabled={saving}
+                        onClick={() => handleApprove(po)}
+                      >
+                        Approve
+                      </button>
+                    )}
+                    {canEdit &&
+                      (po.status === "PENDING" || po.status === "DELAYED") &&
+                      !needsApproval && (
+                        <button
+                          className="link-btn"
+                          style={{ marginRight: 8 }}
+                          disabled={saving}
+                          onClick={() => handleStatusChange(po, "CONFIRMED")}
+                        >
+                          Confirm
+                        </button>
+                      )}
+                    {canEdit &&
+                      po.status === "CONFIRMED" &&
+                      !po.stock_recorded && (
+                        <button
+                          className="link-btn"
+                          style={{ marginRight: 8 }}
+                          disabled={saving}
+                          onClick={() => handleStatusChange(po, "DELIVERED")}
+                          title="Record delivery and add stock to inventory"
+                        >
+                          Mark Delivered
+                        </button>
+                      )}
+                    {canEdit &&
+                      (po.status === "PENDING" || po.status === "CONFIRMED") && (
+                        <button
+                          className="link-btn"
+                          style={{ marginRight: 8 }}
+                          disabled={saving}
+                          onClick={() => handleStatusChange(po, "DELAYED")}
+                        >
+                          Delay
+                        </button>
+                      )}
+                    {canEdit &&
+                      ["PENDING", "CONFIRMED", "DELAYED"].includes(po.status) && (
+                        <button
+                          className="link-btn"
+                          style={{ marginRight: 8 }}
+                          disabled={saving}
+                          onClick={() => handleStatusChange(po, "CANCELLED")}
+                        >
+                          Cancel
+                        </button>
+                      )}
+                    {canEdit && !po.stock_recorded && (
+                      <button
+                        className="link-btn danger"
+                        disabled={saving}
+                        onClick={() => setDeleteTarget(po)}
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
+
       <ConfirmDialog
         open={!!deleteTarget}
         title="Delete Purchase Order"

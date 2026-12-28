@@ -1,17 +1,26 @@
-:root {
-  --paper: #F5F4F0;
+﻿:root {
+  /* Soft Green Modern theme */
+  --paper: #F6F8F7;
   --paper-card: #FFFFFF;
-  --ink: #10131C;
-  --ink-soft: #5C6570;
-  --line: #E3E0D6;
-  --success: #6B8F7A;
-  --success-soft: #E7EEE9;
-  --danger: #8B3A3A;
-  --danger-soft: #F3E3E3;
-  --gold: #C9A24B;
-  --gold-soft: #F5ECD8;
-  --info: #7A8FA6;
-  --info-soft: #EAEEF2;
+  --ink: #17231D;
+  --ink-soft: #6B7C74;
+  --line: #E3EAE6;
+  --line-light: #EDF2EF;
+  --success: #2F8F5B;
+  --success-soft: #E7F5ED;
+  --danger: #D96565;
+  --danger-soft: #FBEFEF;
+  --gold: #2F6B4F; /* primary accent (kept var name for compatibility) */
+  --gold-soft: #E7F1EC;
+  --info: #4F7FA6;
+  --info-soft: #EAF2F8;
+  --warn: #D89B2B;
+  --warn-soft: #FBF3E2;
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(23, 35, 29, 0.04), 0 8px 20px rgba(23, 35, 29, 0.03);
+  --shadow-sm: 0 1px 2px rgba(23, 35, 29, 0.04);
 }
 
 * {
@@ -26,17 +35,17 @@ html, body {
 body {
   background: var(--paper);
   color: var(--ink);
-  font-family: 'IBM Plex Sans', sans-serif;
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3 {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
   color: var(--ink);
   margin: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 a {
@@ -46,6 +55,10 @@ a {
 button {
   font-family: inherit;
   cursor: pointer;
+}
+
+input, select, textarea {
+  font-family: inherit;
 }
 
 #root {

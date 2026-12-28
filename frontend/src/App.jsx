@@ -11,6 +11,17 @@ import SupplierPaymentsPage from "./pages/SupplierPaymentsPage";
 import AnalyticsPage from "./pages/AnalyticsPage";
 import { useAuth } from "./context/AuthContext";
 
+const ALL = ["ADMIN", "OWNER", "PROCUREMENT_STAFF", "CASHIER"];
+const PROCUREMENT = ["ADMIN", "OWNER", "PROCUREMENT_STAFF"];
+const BILLING = ["ADMIN", "OWNER", "CASHIER"];
+
+function RequireRole({ roles, children }) {
+  const { user } = useAuth();
+  if (!user) return <Navigate to="/login" replace />;
+  if (!roles.includes(user.role)) return <Navigate to="/dashboard" replace />;
+  return children;
+}
+
 function App() {
   const { user, loading } = useAuth();
 
@@ -18,47 +29,17 @@ function App() {
 
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route
-        path="/dashboard"
-        element={user ? <DashboardPage /> : <Navigate to="/login" />}
-      />
-      <Route
-        path="/suppliers"
-        element={user ? <SuppliersPage /> : <Navigate to="/login" />}
-      />
-      <Route
-        path="/quotations"
-        element={user ? <QuotationsPage /> : <Navigate to="/login" />}
-      />
-      <Route
-        path="/purchase-orders"
-        element={user ? <PurchaseOrdersPage /> : <Navigate to="/login" />}
-      />
-      <Route
-        path="/inventory"
-        element={user ? <InventoryPage /> : <Navigate to="/login" />}
-      />
-      <Route
-        path="/billing"
-        element={user ? <BillingPage /> : <Navigate to="/login" />}
-      />
-      <Route
-        path="/billing/:id"
-        element={user ? <BillDetailPage /> : <Navigate to="/login" />}
-      />
-      <Route
-        path="/supplier-payments"
-        element={user ? <SupplierPaymentsPage /> : <Navigate to="/login" />}
-      />
-      <Route
-        path="/analytics"
-        element={user ? <AnalyticsPage /> : <Navigate to="/login" />}
-      />
-      <Route
-        path="*"
-        element={<Navigate to={user ? "/dashboard" : "/login"} />}
-      />
+      <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <LoginPage />} />
+      <Route path="/dashboard" element={<RequireRole roles={ALL}><DashboardPage /></RequireRole>} />
+      <Route path="/suppliers" element={<RequireRole roles={PROCUREMENT}><SuppliersPage /></RequireRole>} />
+      <Route path="/quotations" element={<RequireRole roles={PROCUREMENT}><QuotationsPage /></RequireRole>} />
+      <Route path="/purchase-orders" element={<RequireRole roles={PROCUREMENT}><PurchaseOrdersPage /></RequireRole>} />
+      <Route path="/inventory" element={<RequireRole roles={PROCUREMENT}><InventoryPage /></RequireRole>} />
+      <Route path="/billing" element={<RequireRole roles={BILLING}><BillingPage /></RequireRole>} />
+      <Route path="/billing/:id" element={<RequireRole roles={BILLING}><BillDetailPage /></RequireRole>} />
+      <Route path="/supplier-payments" element={<RequireRole roles={PROCUREMENT}><SupplierPaymentsPage /></RequireRole>} />
+      <Route path="/analytics" element={<RequireRole roles={ALL}><AnalyticsPage /></RequireRole>} />
+      <Route path="*" element={<Navigate to={user ? "/dashboard" : "/login"} replace />} />
     </Routes>
   );
 }

@@ -5,7 +5,7 @@ import Layout from "../components/Layout";
 import { useAuth } from "../context/AuthContext";
 import "./DashboardPage.css";
 
-const COLORS = ["#C9A24B", "#6B8F7A", "#7A8FA6", "#8B3A3A", "#10131C", "#5C6570"];
+const COLORS = ["#2F6B4F", "#5FA67F", "#8FBFA5", "#D89B2B", "#4F7FA6", "#8A9A93"];
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -13,20 +13,31 @@ export default function DashboardPage() {
   const [quotations, setQuotations] = useState([]);
   const [purchaseOrders, setPurchaseOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
-    Promise.all([
-      api.get("/suppliers/"),
-      api.get("/quotations/"),
-      api.get("/purchase-orders/"),
-    ])
-      .then(([supRes, quoRes, poRes]) => {
-        setSuppliers(supRes.data.results ?? supRes.data);
-        setQuotations(quoRes.data.results ?? quoRes.data);
-        setPurchaseOrders(poRes.data.results ?? poRes.data);
-      })
-      .catch((err) => console.error("Dashboard load error:", err))
-      .finally(() => setLoading(false));
+    const load = async () => {
+      const endpoints = [
+        ["/suppliers/", setSuppliers],
+        ["/quotations/", setQuotations],
+        ["/purchase-orders/", setPurchaseOrders],
+      ];
+      const results = await Promise.allSettled(endpoints.map(([url]) => api.get(url)));
+      const failed = [];
+      results.forEach((res, idx) => {
+        if (res.status === "fulfilled") {
+          endpoints[idx][1](res.value.data.results ?? res.value.data);
+        } else {
+          console.error(`Dashboard load error (${endpoints[idx][0]}):`, res.reason);
+          failed.push(endpoints[idx][0]);
+        }
+      });
+      if (failed.length) {
+        setLoadError(`Could not load: ${failed.join(", ")}. Check that the backend is running and migrations are applied.`);
+      }
+      setLoading(false);
+    };
+    load();
   }, []);
 
   const totalSpend = purchaseOrders.reduce((sum, po) => sum + parseFloat(po.total_amount || 0), 0);
@@ -64,6 +75,11 @@ export default function DashboardPage() {
 
   return (
     <Layout title="Dashboard" subtitle="Your procurement activity at a glance.">
+      {loadError && (
+        <div style={{ marginBottom: 16, padding: "10px 14px", borderRadius: 10, background: "#FFF4E5", color: "#9A5B00", border: "1px solid #F5D6A8", fontSize: 13 }}>
+          {loadError}
+        </div>
+      )}
       <div className="dash-kpis">
         <div className="kpi-card">
           <div className="kpi-icon suppliers">
