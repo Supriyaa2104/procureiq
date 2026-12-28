@@ -174,6 +174,7 @@ export default function PurchaseOrdersPage() {
       item_name: q.item_name,
       brand: qBrand ? String(qBrand) : "",
       inventory_item: inv ? String(inv.id) : "",
+      quantity: q.quantity ? String(q.quantity) : prev.quantity,
       unit_price: q.unit_price ? String(q.unit_price) : prev.unit_price,
     }));
   };

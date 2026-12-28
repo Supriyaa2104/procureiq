@@ -29,11 +29,20 @@ export default function BillDetailPage() {
   const [showItemForm, setShowItemForm] = useState(false);
   const [showPaymentForm, setShowPaymentForm] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [preview, setPreview] = useState(false);
+
 
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [emailSending, setEmailSending] = useState(false);
   const [emailMessage, setEmailMessage] = useState("");
+
+  // Clear the "saved" / "emailed" message after 3 seconds
+  useEffect(() => {
+    if (!emailMessage) return;
+    const timer = setTimeout(() => setEmailMessage(""), 3000);
+    return () => clearTimeout(timer);
+  }, [emailMessage]);
   const [qrUrl, setQrUrl] = useState("");
   const [itemForm, setItemForm] = useState({
     item: "",
@@ -220,106 +229,10 @@ export default function BillDetailPage() {
 
   return (
     <Layout title={`Bill ${billNo}`} subtitle="Manage items and payments for this bill.">
-      <div className="bill-actions no-print" style={{ display: "flex", gap: 10, marginBottom: 16, alignItems: "center", flexWrap: "wrap" }}>
+      <div className="no-print">
         <button className="link-btn" onClick={() => navigate("/billing")}>
           &larr; Back to Billing
         </button>
-        <div style={{ flex: 1 }} />
-        <button className="primary-btn" onClick={handleDownloadInvoice}>
-          Download PDF Invoice
-        </button>
-        <button className="primary-btn" onClick={handleEmailInvoice} disabled={emailSending}>
-          {emailSending ? "Sending..." : "Email Invoice"}
-        </button>
-        <button className="link-btn" onClick={() => window.print()} style={{ marginLeft: 4 }}>
-          Print
-        </button>
-      </div>
-      {emailMessage && (
-        <div className="no-print" style={{ marginBottom: 14, padding: "10px 12px", borderRadius: 10, background: "var(--success-soft)", color: "#2F8F5B", fontSize: 13 }}>
-          {emailMessage}
-        </div>
-      )}
-
-      {/* Printable invoice */}
-      <div className="invoice-print-area">
-        <div className="invoice-header">
-          <div>
-            <div className="invoice-brand">ProcureIQ</div>
-            <div className="invoice-brand-sub">Sales Invoice</div>
-          </div>
-          <div className="invoice-meta">
-            <div><span className="invoice-meta-label">Invoice No.</span> <strong>{billNo}</strong></div>
-            <div><span className="invoice-meta-label">Date</span> {new Date(bill.created_at).toLocaleString()}</div>
-            <div>
-              <span className="invoice-meta-label">Status</span>{" "}
-              <span className={`status-pill ${bill.status.toLowerCase()}`}>{bill.status}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="invoice-customer">
-          <span className="invoice-meta-label">Bill To:</span>{" "}
-          <strong>{bill.customer_name || "Walk-in Customer"}</strong>
-          {bill.customer_email ? <span style={{ marginLeft: 12, color: "#666" }}>{bill.customer_email}</span> : null}
-        </div>
-
-        <table className="invoice-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Item</th>
-              <th>Brand</th>
-              <th>Qty</th>
-              <th>Unit Price (Rs.)</th>
-              <th>Amount (Rs.)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {bill.items.length === 0 && (
-              <tr><td colSpan="6" className="empty-row">No items added yet.</td></tr>
-            )}
-            {bill.items.map((it, idx) => (
-              <tr key={it.id}>
-                <td>{idx + 1}</td>
-                <td className="cell-strong">{it.item_name}</td>
-                <td>{it.brand_name || "—"}</td>
-                <td>{it.quantity}</td>
-                <td>{parseFloat(it.unit_price).toLocaleString()}</td>
-                <td>{parseFloat(it.subtotal).toLocaleString()}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-
-        <div className="invoice-totals">
-          <div className="invoice-totals-row"><span>Subtotal</span><strong>Rs. {parseFloat(bill.total_amount).toLocaleString()}</strong></div>
-          <div className="invoice-totals-row"><span>Paid</span><span>Rs. {totalPaid.toLocaleString()}</span></div>
-          <div className="invoice-totals-row invoice-totals-balance">
-            <span>Balance Due</span>
-            <strong>Rs. {balanceDue.toLocaleString()}</strong>
-          </div>
-          {overpaidAmount > 0 && (
-            <div className="invoice-totals-row" style={{ color: "#C9A24B" }}>
-              <span>Overpaid</span><span>Rs. {overpaidAmount.toLocaleString()}</span>
-            </div>
-          )}
-        </div>
-
-        {balanceDue > 0 && (
-          <div className="invoice-pay-block">
-            {qrUrl && <img src={qrUrl} alt="Payment QR" className="invoice-qr" />}
-            <div className="invoice-pay-details">
-              <strong>Pay by QR / Bank Transfer</strong>
-              <div>eSewa / Khalti: 98XXXXXXXX &nbsp;|&nbsp; Bank: Nepal Bank Ltd., A/C 01234567890 (ProcureIQ Pvt. Ltd.)</div>
-              <div className="invoice-pay-note">Scan to pay the balance due, then share the reference with the cashier for confirmation.</div>
-            </div>
-          </div>
-        )}
-
-        <div className="invoice-footer">
-          <span>Thank you for your business.</span>
-        </div>
       </div>
 
       {/* Editable controls (hidden on print) */}
@@ -376,15 +289,15 @@ export default function BillDetailPage() {
           <div style={{ display: "flex", gap: 10 }}>
             <button
               className="primary-btn"
-              onClick={() => { setShowPaymentForm(!showPaymentForm); setShowItemForm(false); setError(""); }}
-            >
-              {showPaymentForm ? "Cancel" : "Record Payment"}
-            </button>
-            <button
-              className="primary-btn"
               onClick={() => { setShowItemForm(!showItemForm); setShowPaymentForm(false); setError(""); }}
             >
               {showItemForm ? "Cancel" : "+ Add Item"}
+            </button>
+            <button
+              className="primary-btn"
+              onClick={() => { setShowPaymentForm(!showPaymentForm); setShowItemForm(false); setError(""); }}
+            >
+              {showPaymentForm ? "Cancel" : "Record Payment"}
             </button>
           </div>
         </div>
@@ -471,6 +384,7 @@ export default function BillDetailPage() {
           </form>
         )}
 
+        {bill.items.length > 0 && (
         <div className="table-card" style={{ marginTop: 20 }}>
           <div className="dash-table-header"><h3>Items</h3></div>
           <table>
@@ -503,7 +417,9 @@ export default function BillDetailPage() {
             </tbody>
           </table>
         </div>
+        )}
 
+        {bill.payments.length > 0 && (
         <div className="table-card" style={{ marginTop: 20 }}>
           <div className="dash-table-header"><h3>Payments</h3></div>
           <table>
@@ -530,7 +446,118 @@ export default function BillDetailPage() {
             </tbody>
           </table>
         </div>
+        )}
       </div>
+
+      {emailMessage && (
+        <div className="no-print" style={{ marginBottom: 14, padding: "10px 12px", borderRadius: 10, background: "var(--success-soft)", color: "#2F8F5B", fontSize: 13 }}>
+          {emailMessage}
+        </div>
+      )}
+
+      {bill.payments.length === 0 && bill.items.length > 0 && (
+        <button type="button" className="primary-btn no-print" style={{ marginTop: 20 }} onClick={() => setPreview(!preview)}>
+          {preview ? "Hide invoice" : "View Invoice"}
+        </button>
+      )}
+
+      {(bill.payments.length > 0 || preview) && (
+        <div style={{ marginTop: 24 }}>
+      <div className="bill-actions no-print" style={{ display: "flex", gap: 10, marginBottom: 16, alignItems: "center", flexWrap: "wrap" }}>
+        <div style={{ flex: 1 }} />
+        <button className="primary-btn" onClick={handleDownloadInvoice}>
+          Download PDF Invoice
+        </button>
+        <button className="primary-btn" onClick={handleEmailInvoice} disabled={emailSending}>
+          {emailSending ? "Sending..." : "Email Invoice"}
+        </button>
+        <button className="link-btn" onClick={() => window.print()} style={{ marginLeft: 4 }}>
+          Print
+        </button>
+      </div>
+      {/* Printable invoice */}
+      <div className="invoice-print-area">
+        <div className="invoice-header">
+          <div>
+            <div className="invoice-brand">ProcureIQ</div>
+            <div className="invoice-brand-sub">Sales Invoice</div>
+          </div>
+          <div className="invoice-meta">
+            <div><span className="invoice-meta-label">Invoice No.</span> <strong>{billNo}</strong></div>
+            <div><span className="invoice-meta-label">Date</span> {new Date(bill.created_at).toLocaleString()}</div>
+            <div>
+              <span className="invoice-meta-label">Status</span>{" "}
+              <span className={`status-pill ${bill.status.toLowerCase()}`}>{bill.status}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="invoice-customer">
+          <span className="invoice-meta-label">Bill To:</span>{" "}
+          <strong>{bill.customer_name || "Walk-in Customer"}</strong>
+          {bill.customer_email ? <span style={{ marginLeft: 12, color: "#666" }}>{bill.customer_email}</span> : null}
+        </div>
+
+        <table className="invoice-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Item</th>
+              <th>Brand</th>
+              <th>Qty</th>
+              <th>Unit Price (Rs.)</th>
+              <th>Amount (Rs.)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {bill.items.length === 0 && (
+              <tr><td colSpan="6" className="empty-row">No items added yet.</td></tr>
+            )}
+            {bill.items.map((it, idx) => (
+              <tr key={it.id}>
+                <td>{idx + 1}</td>
+                <td className="cell-strong">{it.item_name}</td>
+                <td>{it.brand_name || "—"}</td>
+                <td>{it.quantity}</td>
+                <td>{parseFloat(it.unit_price).toLocaleString()}</td>
+                <td>{parseFloat(it.subtotal).toLocaleString()}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div className="invoice-totals">
+          <div className="invoice-totals-row"><span>Subtotal</span><strong>Rs. {parseFloat(bill.total_amount).toLocaleString()}</strong></div>
+          <div className="invoice-totals-row"><span>Paid</span><span>Rs. {totalPaid.toLocaleString()}</span></div>
+          <div className="invoice-totals-row invoice-totals-balance">
+            <span>Balance Due</span>
+            <strong>Rs. {balanceDue.toLocaleString()}</strong>
+          </div>
+          {overpaidAmount > 0 && (
+            <div className="invoice-totals-row" style={{ color: "#C9A24B" }}>
+              <span>Overpaid</span><span>Rs. {overpaidAmount.toLocaleString()}</span>
+            </div>
+          )}
+        </div>
+
+        {balanceDue > 0 && (
+          <div className="invoice-pay-block">
+            {qrUrl && <img src={qrUrl} alt="Payment QR" className="invoice-qr" />}
+            <div className="invoice-pay-details">
+              <strong>Pay by QR / Bank Transfer</strong>
+              <div>eSewa / Khalti: 98XXXXXXXX &nbsp;|&nbsp; Bank: Nepal Bank Ltd., A/C 01234567890 (ProcureIQ Pvt. Ltd.)</div>
+              <div className="invoice-pay-note">Scan to pay the balance due, then share the reference with the cashier for confirmation.</div>
+            </div>
+          </div>
+        )}
+
+        <div className="invoice-footer">
+          <span>Thank you for your business.</span>
+        </div>
+      </div>
+
+        </div>
+      )}
 
       <ConfirmDialog
         open={!!deleteTarget}
@@ -542,8 +569,3 @@ export default function BillDetailPage() {
     </Layout>
   );
 }
-
-
-
-
-

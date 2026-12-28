@@ -10,6 +10,10 @@
   position: sticky;
   top: 0;
   border-right: 1px solid var(--line);
+  height: 100vh;
+  align-self: flex-start;
+  box-sizing: border-box;
+  overflow-y: auto;
 }
 
 .sidebar-brand {

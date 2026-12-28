@@ -60,8 +60,6 @@ export default function InventoryPage() {
   const [showItemForm, setShowItemForm] = useState(false);
   const [showMoveForm, setShowMoveForm] = useState(false);
   const [showBrandForm, setShowBrandForm] = useState(false);
-  const [brandOptions, setBrandOptions] = useState([]);
-  const [brandLoading, setBrandLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -95,40 +93,6 @@ export default function InventoryPage() {
   useEffect(() => {
     loadItems();
   }, []);
-
-  // Dependent Brand list: only brands that supply the item being entered
-  useEffect(() => {
-    let active = true;
-    const name = itemForm.name.trim();
-    if (!name) {
-      setBrandLoading(false);
-      setBrandOptions(brands);
-      return;
-    }
-    setBrandOptions([]);
-    setBrandLoading(true);
-    const timer = setTimeout(() => {
-      api.get("/brands/", { params: { item_name: name } })
-        .then((res) => {
-          if (!active) return;
-          const opts = res.data.results ?? res.data;
-          setBrandOptions(opts);
-          setItemForm((prev) => {
-            if (!prev.brand) return prev;
-            return opts.some((b) => String(b.id) === String(prev.brand))
-              ? prev
-              : { ...prev, brand: "" };
-          });
-        })
-        .catch(() => {
-          if (active) setBrandOptions([]);
-        })
-        .finally(() => {
-          if (active) setBrandLoading(false);
-        });
-    }, 200);
-    return () => { active = false; clearTimeout(timer); };
-  }, [itemForm.name, brands]);
 
   const handleItemChange = (e) =>
     setItemForm({ ...itemForm, [e.target.name]: e.target.value });
@@ -250,7 +214,7 @@ export default function InventoryPage() {
               <div style={{ display: "flex", gap: 8 }}>
                 <select name="brand" value={itemForm.brand} onChange={handleItemChange} style={{ flex: 1 }}>
                   <option value="">No brand</option>
-                  {brandOptions.map((b) => (
+                  {brands.map((b) => (
                     <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
                 </select>
@@ -258,11 +222,6 @@ export default function InventoryPage() {
                   {showBrandForm ? "Close" : "+ Brand"}
                 </button>
               </div>
-              {!brandLoading && itemForm.name.trim() && brandOptions.length === 0 && (
-                <small style={{ display: "block", marginTop: 5, color: "#B45309", fontSize: 12 }}>
-                  Brand not available
-                </small>
-              )}
             </div>
             <div className="form-field">
               <label>Unit *</label>
