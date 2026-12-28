@@ -1,4 +1,4 @@
-from django.db import models
+﻿from django.db import models
 from django.conf import settings
 from suppliers.models import Supplier
 from quotations.models import Quotation
@@ -12,10 +12,18 @@ class PurchaseOrder(models.Model):
         CANCELLED = "CANCELLED", "Cancelled"
         DELAYED = "DELAYED", "Delayed"
 
-    APPROVAL_THRESHOLD = 20000  # Rs. — POs at or above this need Owner sign-off
+    APPROVAL_THRESHOLD = 20000  # Rs. â€” POs at or above this need Owner sign-off
 
     supplier = models.ForeignKey(Supplier, on_delete=models.CASCADE, related_name="purchase_orders")
     quotation = models.ForeignKey(Quotation, on_delete=models.SET_NULL, null=True, blank=True, related_name="purchase_orders")
+    inventory_item = models.ForeignKey(
+        "inventory.InventoryItem",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="purchase_orders",
+        help_text="Linked inventory item to auto-update stock on delivery.",
+    )
     item_name = models.CharField(max_length=255)
     quantity = models.PositiveIntegerField()
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)
@@ -23,6 +31,7 @@ class PurchaseOrder(models.Model):
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     expected_delivery_date = models.DateField(null=True, blank=True)
     actual_delivery_date = models.DateField(null=True, blank=True)
+    stock_recorded = models.BooleanField(default=False, help_text="Whether stock-in was recorded for this delivered PO.")
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -35,12 +44,6 @@ class PurchaseOrder(models.Model):
 
     def save(self, *args, **kwargs):
         self.total_amount = self.quantity * self.unit_price
-
-        if self.status == self.Status.CONFIRMED and self.requires_approval and not self.is_approved:
-            raise ValueError(
-                f"This PO (Rs. {self.total_amount}) requires Owner approval before it can be confirmed."
-            )
-
         super().save(*args, **kwargs)
 
     @property

@@ -14,6 +14,10 @@ class Quotation(models.Model):
 
     supplier = models.ForeignKey(Supplier, on_delete=models.CASCADE, related_name="quotations")
     item_name = models.CharField(max_length=255)
+    brand = models.ForeignKey(
+        "inventory.Brand", on_delete=models.SET_NULL,
+        null=True, blank=True, related_name="quotations",
+    )
     quantity = models.PositiveIntegerField()
     unit_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
@@ -23,11 +27,16 @@ class Quotation(models.Model):
     responded_at = models.DateTimeField(null=True, blank=True)
 
     @property
+    def display_name(self):
+        return f"{self.item_name} ({self.brand.name})" if self.brand else self.item_name
+
+    @property
     def price_change_info(self):
-        """Compare this quotation's price to the same supplier's last quote for the same item."""
+        """Compare this quotation's price to the same supplier's last quote for the same item and brand."""
         previous = Quotation.objects.filter(
             supplier=self.supplier,
             item_name=self.item_name,
+            brand=self.brand,
             unit_price__isnull=False,
         ).exclude(pk=self.pk).order_by("-requested_at").first()
 
@@ -49,4 +58,4 @@ class Quotation(models.Model):
         }
 
     def __str__(self):
-        return f"{self.item_name} - {self.supplier.name} ({self.status})"
+        return f"{self.display_name} - {self.supplier.name} ({self.status})"

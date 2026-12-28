@@ -11,6 +11,7 @@ class Bill(models.Model):
         CANCELLED = "CANCELLED", "Cancelled"
 
     customer_name = models.CharField(max_length=255, blank=True, null=True)
+    customer_email = models.EmailField(blank=True, null=True)
     total_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0, editable=False)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.UNPAID)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
@@ -48,6 +49,39 @@ class BillItem(models.Model):
                 recorded_by=self.bill.created_by,
             )
         self.bill.recalculate_total()
+
+    def delete(self, *args, **kwargs):
+        bill = self.bill
+        item = self.item
+        quantity = self.quantity
+        bill_id = self.bill_id
+        recorded_by = bill.created_by
+        super().delete(*args, **kwargs)
+        # Restock the removed item so inventory stays accurate.
+        from inventory.models import StockMovement
+        StockMovement.objects.create(
+            item=item,
+            movement_type=StockMovement.MovementType.IN,
+            quantity=quantity,
+            reason=f"Bill #{bill_id} item removed (restored)",
+            recorded_by=recorded_by,
+        )
+        bill.recalculate_total()
+        self._refresh_bill_status(bill)
+
+    @staticmethod
+    def _refresh_bill_status(bill):
+        total_paid = sum(p.amount for p in bill.payments.all())
+        total = bill.total_amount
+        if total <= 0:
+            bill.status = Bill.Status.UNPAID
+        elif total_paid >= total:
+            bill.status = Bill.Status.PAID
+        elif total_paid > 0:
+            bill.status = Bill.Status.PARTIAL
+        else:
+            bill.status = Bill.Status.UNPAID
+        bill.save(update_fields=["status", "total_amount"])
 
     def __str__(self):
         return f"{self.quantity} x {self.item.name}"

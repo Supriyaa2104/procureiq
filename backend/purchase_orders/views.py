@@ -1,10 +1,10 @@
-from rest_framework import generics
+from rest_framework import generics, serializers
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from django.db.models import Count, Avg, Case, When, F, FloatField
 from django.utils import timezone
 from accounts.permissions import IsAuthenticatedReadOnly, IsProcurementOrAdmin, IsOwnerOrAdmin
 from suppliers.models import Supplier
+from inventory.models import StockMovement
 from .models import PurchaseOrder, SupplierPayment
 from .serializers import PurchaseOrderSerializer, SupplierPaymentSerializer
 
@@ -30,6 +30,34 @@ class PurchaseOrderDetailView(generics.RetrieveUpdateDestroyAPIView):
         if self.request.method == "GET":
             return [IsAuthenticatedReadOnly()]
         return [IsProcurementOrAdmin()]
+
+    def perform_destroy(self, instance):
+        if instance.stock_recorded or instance.supplier_payments.exists():
+            raise serializers.ValidationError({
+                "detail": "Cannot delete a PO whose stock or supplier payments have already been recorded."
+            })
+        instance.delete()
+
+    def perform_update(self, serializer):
+        po = serializer.save()
+
+        # Auto-record stock when a PO is marked DELIVERED (once only).
+        if (
+            po.status == PurchaseOrder.Status.DELIVERED
+            and not po.stock_recorded
+            and po.inventory_item_id
+        ):
+            StockMovement.objects.create(
+                item=po.inventory_item,
+                movement_type=StockMovement.MovementType.IN,
+                quantity=po.quantity,
+                reason=f"PO #{po.id} delivered ({po.item_name})",
+                recorded_by=self.request.user if self.request.user.is_authenticated else None,
+            )
+            po.stock_recorded = True
+            if not po.actual_delivery_date:
+                po.actual_delivery_date = timezone.now().date()
+            po.save(update_fields=["stock_recorded", "actual_delivery_date", "updated_at"])
 
 
 class ApprovePurchaseOrderView(APIView):

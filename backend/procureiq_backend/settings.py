@@ -11,7 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
-from decouple import config
+from decouple import config, Csv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,12 +21,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-06ctbuf%h4zy29y@h_y7k%=$2$fs@!afhgm68e5@h&=9l@64kl'
+SECRET_KEY = config("SECRET_KEY", default="django-insecure-06ctbuf%h4zy29y@h_y7k%=$2$fs@!afhgm68e5@h&=9l@64kl")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = config("DEBUG", default=True, cast=bool)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
 
 
 # Application definition
@@ -137,13 +137,35 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Email (used for invoice emailing). Defaults to console backend for local dev.
+EMAIL_BACKEND = config("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
+EMAIL_HOST = config("EMAIL_HOST", default="")
+EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
+EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = config("EMAIL_USE_TLS", default=True, cast=bool)
+EMAIL_USE_SSL = config("EMAIL_USE_SSL", default=False, cast=bool)
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="ProcureIQ <no-reply@procureiq.local>")
+
+# Invoice payment details (shown on PDF when there is a balance due)
+INVOICE_PAYEE_NAME = config("INVOICE_PAYEE_NAME", default="ProcureIQ Pvt. Ltd.")
+INVOICE_ESEWA_ID = config("INVOICE_ESEWA_ID", default="98XXXXXXXX")
+INVOICE_BANK_NAME = config("INVOICE_BANK_NAME", default="Nepal Bank Ltd.")
+INVOICE_BANK_ACCOUNT_NAME = config("INVOICE_BANK_ACCOUNT_NAME", default="ProcureIQ Pvt. Ltd.")
+INVOICE_BANK_ACCOUNT_NO = config("INVOICE_BANK_ACCOUNT_NO", default="01234567890")
+INVOICE_QR_TEXT = config("INVOICE_QR_TEXT", default="")  # optional custom QR payload
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
 }
 
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-]
+CORS_ALLOWED_ORIGINS = config(
+    "CORS_ALLOWED_ORIGINS",
+    default="http://localhost:5173,http://127.0.0.1:5173",
+    cast=Csv(),
+)

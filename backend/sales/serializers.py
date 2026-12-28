@@ -4,11 +4,16 @@ from .models import Bill, BillItem, Payment
 
 class BillItemSerializer(serializers.ModelSerializer):
     item_name = serializers.CharField(source="item.name", read_only=True)
+    item_display_name = serializers.CharField(source="item.display_name", read_only=True)
+    brand_name = serializers.CharField(source="item.brand.name", read_only=True, default=None)
     subtotal = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
 
     class Meta:
         model = BillItem
-        fields = ["id", "bill", "item", "item_name", "quantity", "unit_price", "subtotal"]
+        fields = [
+            "id", "bill", "item", "item_name", "item_display_name", "brand_name",
+            "quantity", "unit_price", "subtotal",
+        ]
         read_only_fields = ["id"]
 
 
@@ -29,7 +34,7 @@ class BillSerializer(serializers.ModelSerializer):
     class Meta:
         model = Bill
         fields = [
-            "id", "customer_name", "total_amount", "status",
+            "id", "customer_name", "customer_email", "total_amount", "status",
             "created_by", "created_by_username", "created_at",
             "items", "payments",
         ]
