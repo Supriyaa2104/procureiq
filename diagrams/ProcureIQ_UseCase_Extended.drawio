@@ -1,0 +1,89 @@
+<mxfile host="app.diagrams.net" modified="2026-12-27T00:00:00.000Z" agent="ProcureIQ" version="24.7.0" type="device">
+  <diagram id="uc_ext" name="Extended Use Case">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="sys" value="ProcureIQ System" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=none;verticalAlign=top;fontStyle=1;fontSize=14;dashed=0;container=0;" vertex="1" parent="1"><mxGeometry x="260" y="40" width="760" height="860" as="geometry"/></mxCell>
+<mxCell id="a_admin" value="Admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;strokeColor=#1F1F1F;fillColor=#D9D9D9;fontSize=12;" vertex="1" parent="1"><mxGeometry x="60" y="180" width="40" height="80" as="geometry"/></mxCell>
+<mxCell id="a_owner" value="Owner / Manager" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;strokeColor=#1F1F1F;fillColor=#D9D9D9;fontSize=12;" vertex="1" parent="1"><mxGeometry x="60" y="380" width="40" height="80" as="geometry"/></mxCell>
+<mxCell id="a_proc" value="Procurement / Inventory Staff" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;strokeColor=#1F1F1F;fillColor=#D9D9D9;fontSize=12;" vertex="1" parent="1"><mxGeometry x="60" y="600" width="40" height="80" as="geometry"/></mxCell>
+<mxCell id="a_cash" value="Cashier" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;strokeColor=#1F1F1F;fillColor=#D9D9D9;fontSize=12;" vertex="1" parent="1"><mxGeometry x="60" y="800" width="40" height="80" as="geometry"/></mxCell>
+<mxCell id="uc_login" value="Login / Logout" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="560" y="60" width="160" height="60" as="geometry"/></mxCell>
+<mxCell id="uc_users" value="Manage Users &amp; Roles" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="350" y="140" width="170" height="60" as="geometry"/></mxCell>
+<mxCell id="uc_sup" value="Manage Suppliers" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="350" y="230" width="160" height="60" as="geometry"/></mxCell>
+<mxCell id="uc_brand" value="Manage Brands" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="350" y="320" width="150" height="60" as="geometry"/></mxCell>
+<mxCell id="uc_quote" value="Manage Quotations" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="560" y="300" width="170" height="60" as="geometry"/></mxCell>
+<mxCell id="uc_spike" value="Flag Price Spike
+(&gt;=20% Increase)" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="800" y="260" width="170" height="60" as="geometry"/></mxCell>
+<mxCell id="uc_po" value="Create / Manage
+Purchase Orders" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="560" y="400" width="170" height="60" as="geometry"/></mxCell>
+<mxCell id="uc_approve" value="Approve High-Value PO
+(&gt;= Rs. 20,000)" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="800" y="360" width="180" height="65" as="geometry"/></mxCell>
+<mxCell id="uc_deliver" value="Mark Delivered &amp;
+Auto Stock-In" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="800" y="450" width="170" height="60" as="geometry"/></mxCell>
+<mxCell id="uc_inv" value="Manage Inventory Items
+(Brand, Price, Stock)" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="560" y="500" width="190" height="60" as="geometry"/></mxCell>
+<mxCell id="uc_stock" value="Record Stock Movement
+(IN / OUT)" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="800" y="540" width="170" height="60" as="geometry"/></mxCell>
+<mxCell id="uc_low" value="View Low-Stock Alerts" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="350" y="520" width="170" height="60" as="geometry"/></mxCell>
+<mxCell id="uc_bill" value="Create Bill / Manage
+Bill Items" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="560" y="610" width="170" height="60" as="geometry"/></mxCell>
+<mxCell id="uc_pricefill" value="Auto-fill Selling Price
+(Overridable)" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="800" y="620" width="170" height="60" as="geometry"/></mxCell>
+<mxCell id="uc_pay" value="Record Customer Payment
+&amp; Update Status" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="560" y="700" width="180" height="60" as="geometry"/></mxCell>
+<mxCell id="uc_pdf" value="Download PDF Invoice" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="560" y="790" width="170" height="60" as="geometry"/></mxCell>
+<mxCell id="uc_email" value="Email Invoice to Customer" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="800" y="790" width="180" height="60" as="geometry"/></mxCell>
+<mxCell id="uc_spay" value="Manage Supplier Payments
+&amp; Balances" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="350" y="700" width="180" height="60" as="geometry"/></mxCell>
+<mxCell id="uc_analytics" value="View Dashboard / Analytics
+(Sales, Inventory, Supplier)" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#1F1F1F;fillColor=#F2F2F2;fontSize=11;" vertex="1" parent="1"><mxGeometry x="560" y="150" width="200" height="65" as="geometry"/></mxCell>
+<mxCell id="ea_uc_login" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_admin" target="uc_login"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ea_uc_users" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_admin" target="uc_users"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ea_uc_sup" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_admin" target="uc_sup"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ea_uc_brand" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_admin" target="uc_brand"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ea_uc_quote" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_admin" target="uc_quote"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ea_uc_po" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_admin" target="uc_po"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ea_uc_approve" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_admin" target="uc_approve"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ea_uc_inv" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_admin" target="uc_inv"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ea_uc_spay" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_admin" target="uc_spay"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ea_uc_analytics" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_admin" target="uc_analytics"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="eo_uc_login" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_owner" target="uc_login"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="eo_uc_sup" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_owner" target="uc_sup"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="eo_uc_quote" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_owner" target="uc_quote"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="eo_uc_po" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_owner" target="uc_po"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="eo_uc_approve" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_owner" target="uc_approve"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="eo_uc_deliver" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_owner" target="uc_deliver"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="eo_uc_inv" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_owner" target="uc_inv"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="eo_uc_low" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_owner" target="uc_low"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="eo_uc_spay" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_owner" target="uc_spay"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="eo_uc_analytics" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_owner" target="uc_analytics"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ep_uc_login" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_proc" target="uc_login"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ep_uc_sup" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_proc" target="uc_sup"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ep_uc_brand" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_proc" target="uc_brand"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ep_uc_quote" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_proc" target="uc_quote"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ep_uc_po" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_proc" target="uc_po"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ep_uc_deliver" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_proc" target="uc_deliver"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ep_uc_inv" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_proc" target="uc_inv"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ep_uc_stock" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_proc" target="uc_stock"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ep_uc_low" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_proc" target="uc_low"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ep_uc_spay" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_proc" target="uc_spay"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ep_uc_analytics" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_proc" target="uc_analytics"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ec_uc_login" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_cash" target="uc_login"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ec_uc_bill" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_cash" target="uc_bill"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ec_uc_pay" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_cash" target="uc_pay"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ec_uc_pdf" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_cash" target="uc_pdf"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ec_uc_email" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_cash" target="uc_email"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ec_uc_analytics" value="" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1" source="a_cash" target="uc_analytics"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="x1" value="&lt;&lt;extend&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#888888;fontSize=10;" edge="1" parent="1" source="uc_spike" target="uc_quote"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="x2" value="&lt;&lt;extend&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#888888;fontSize=10;" edge="1" parent="1" source="uc_approve" target="uc_po"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="x3" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#888888;fontSize=10;" edge="1" parent="1" source="uc_po" target="uc_deliver"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="x4" value="&lt;&lt;extend&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#888888;fontSize=10;" edge="1" parent="1" source="uc_email" target="uc_pdf"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="x5" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#888888;fontSize=10;" edge="1" parent="1" source="uc_inv" target="uc_stock"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="x6" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#888888;fontSize=10;" edge="1" parent="1" source="uc_bill" target="uc_pricefill"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="x7" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;dashed=1;html=1;strokeColor=#888888;fontSize=10;" edge="1" parent="1" source="uc_inv" target="uc_low"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>ProcureIQ — Billing &amp; Invoice Demo</title>
+<style>
+  body { margin: 0; padding: 28px; background: #f4f7f4; color: #17231d; font: 15px/1.5 system-ui, sans-serif; }
+  h1 { margin: 0 0 6px; font-size: 24px; }
+  p.sub { margin: 0 0 24px; color: #5b6e63; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 22px; }
+  .card { background: #fff; border: 1px solid #d9e4dc; border-radius: 12px; padding: 14px; box-shadow: 0 4px 14px rgba(20,40,28,.05); }
+  .card h2 { margin: 0 0 4px; font-size: 15px; }
+  .card small { display: block; color: #5b6e63; margin-bottom: 10px; }
+  img { display: block; width: 100%; border: 1px solid #e4ece6; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>ProcureIQ — Billing &amp; Invoice Demo</h1>
+<p class="sub">Live captures from the running app: brand-dependent dropdown, bill list, item/payment entry, and Style A invoice states.</p>
+<div class="grid">
+  <div class="card"><h2>1. Brand dropdown per item</h2><small>Inventory → + Add Item → "Rice" shows Everyday, India Gate, Kohinoor, Patanjali</small><img src="Demo_Rice_Brand_Dropdown.jpeg" alt="Rice brand dropdown"></div>
+  <div class="card"><h2>2. Billing list</h2><small>42 bills with UNPAID / PARTIAL / PAID statuses</small><img src="Demo_Billing_List.jpeg" alt="Billing list"></div>
+  <div class="card"><h2>3. Style A invoice (PARTIAL)</h2><small>BILL-0109 — balance due Rs. 2,250 shows QR + eSewa/bank details</small><img src="Demo_Invoice_Preview.jpeg" alt="Partial invoice"></div>
+  <div class="card"><h2>4. Add item to bill</h2><small>Item (Brand) dropdown with auto-filled selling price</small><img src="Demo_Add_Item_to_Bill.jpeg" alt="Add item form"></div>
+  <div class="card"><h2>5. Record payment</h2><small>Manual cash / card / eSewa / bank transfer entry</small><img src="Demo_Record_Payment.jpeg" alt="Record payment form"></div>
+  <div class="card"><h2>6. Paid invoice</h2><small>BILL-0111 — no QR / payment block when balance is zero</small><img src="Demo_Paid_Invoice.jpeg" alt="Paid invoice"></div>
+</div>
+</body>
+</html>
